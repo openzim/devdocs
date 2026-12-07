@@ -379,12 +379,24 @@ class Generator:
             raise ValueError(f"File not found at {path}")
         return path
 
+    _TOUCH_CALLOUT_RE = re.compile(
+        r"-webkit-touch-callout\s*:\s*none(?:\s*!important)?(?![a-zA-Z0-9_-])\s*;?",
+        re.IGNORECASE,
+    )
+
+    @classmethod
+    def sanitize_application_css(cls, css: str) -> str:
+        """Strip `-webkit-touch-callout: none` so Kiwix readers keep image actions."""
+        return cls._TOUCH_CALLOUT_RE.sub("", css)
+
     def load_common_files(self) -> list[StaticItem]:
         """Loads common assets for the output."""
         static_files: list[StaticItem] = []
 
         logger.info("Fetching common CSS...")
-        app_css = self.devdocs_client.read_application_css()
+        app_css = self.sanitize_application_css(
+            self.devdocs_client.read_application_css()
+        )
         logger.debug(f"  Found app CSS with {len(app_css)} chars.")
         static_files.append(
             StaticItem(

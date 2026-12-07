@@ -353,6 +353,7 @@ class TestGenerator(TestCase):
         output_folder = self.temp_dir.__enter__()
 
         self.mock_client = create_autospec(DevdocsClient)
+        self.mock_client.read_application_css.return_value = ".mock_css {}"
 
         self.generator = Generator(
             devdocs_client=self.mock_client,
@@ -376,6 +377,7 @@ class TestGenerator(TestCase):
         self.assertTrue(got.exists())
 
     def test_load_common_files(self):
+        self.mock_client.read_application_css.return_value = ".mock_css {}"
         got = self.generator.load_common_files()
 
         # Check names because they're referenced in templates
@@ -383,6 +385,23 @@ class TestGenerator(TestCase):
             {"licenses.txt", "application.css", "assets/index.css", "assets/index.js"},
             {f.path for f in got},  # type: ignore
         )
+
+    def test_load_common_files_strips_touch_callout(self):
+        self.mock_client.read_application_css.return_value = (
+            "html{-webkit-tap-highlight-color:rgba(0,0,0,0);"
+            "-webkit-touch-callout:none;-webkit-text-size-adjust:100%}"
+            "img { -webkit-touch-callout: none !important; color: red; }"
+            "body { -webkit-touch-callout: default; }"
+        )
+
+        got = {f.path: f for f in self.generator.load_common_files()}  # type: ignore
+        app_css = str(got["application.css"].content)  # type: ignore
+
+        self.assertNotIn("none", app_css)
+        self.assertIn("-webkit-tap-highlight-color:rgba(0,0,0,0);", app_css)
+        self.assertIn("-webkit-text-size-adjust:100%", app_css)
+        self.assertIn("color: red;", app_css)
+        self.assertIn("-webkit-touch-callout: default;", app_css)
 
     def test_run_no_documents(self):
         got = self.generator.run()
