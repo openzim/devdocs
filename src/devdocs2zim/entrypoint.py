@@ -1,6 +1,7 @@
 import argparse
 import logging
 import os
+from pathlib import Path
 
 from devdocs2zim.client import DevdocsClient
 from devdocs2zim.constants import (
@@ -80,7 +81,10 @@ def main() -> None:
         help=(
             "Directory containing Vite build output from the Zim UI Vue.JS application"
         ),
-        default=os.getenv("DEVDOCS_ZIMUI_DIST", "zimui/dist"),
+        default=os.getenv(
+            "DEVDOCS_ZIMUI_DIST",
+            str(Path(__file__).parent / "zimui"),
+        ),
     )
 
     args = parser.parse_args()

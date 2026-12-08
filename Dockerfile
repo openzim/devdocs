@@ -1,7 +1,7 @@
 FROM node:20-alpine AS zimui
 
-WORKDIR /src
-COPY zimui /src
+WORKDIR /src/zimui
+COPY zimui /src/zimui
 RUN yarn install --frozen-lockfile
 RUN yarn build
 
@@ -24,17 +24,17 @@ COPY src/devdocs2zim/__about__.py /src/src/devdocs2zim/__about__.py
 # Install Python dependencies
 RUN pip install --no-cache-dir /src
 
-# Copy code + associated artifacts
+# Copy code
 COPY src /src/src
+
+# Copy zimui build output
+COPY --from=zimui /src/src/devdocs2zim/zimui /src/src/devdocs2zim/zimui
+
+# Copy associated artifacts
 COPY *.md /src/
 
 # Install + cleanup
 RUN pip install --no-cache-dir /src \
  && rm -rf /src
-
-# Copy zimui build output
-COPY --from=zimui /src/dist /src/zimui
-
-ENV DEVDOCS_ZIMUI_DIST=/src/zimui
 
 CMD ["devdocs2zim", "--help"]

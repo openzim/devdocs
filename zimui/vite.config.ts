@@ -22,6 +22,8 @@ export default defineConfig({
   },
 
   build: {
+    outDir: '../src/devdocs2zim/zimui',
+    emptyOutDir: true,
     // Use deterministic file naming.
     // https://stackoverflow.com/a/75344943
     rollupOptions: {
