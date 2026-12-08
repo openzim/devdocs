@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix prettier and eslint check in zimui QA CI (#59)
 - Generate a landing page for documents that DevDocs ships without one, e.g. PowerShell (#51, #73)
+- Keep image actions available in readers by removing `-webkit-touch-callout: none` from DevDocs CSS (#71)
 
 ## [0.2.1] - 2025-02-26
 
