@@ -3,7 +3,7 @@ import io
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
-from unittest.mock import create_autospec
+from unittest.mock import MagicMock, create_autospec
 
 from PIL.Image import open as pilopen
 
@@ -13,6 +13,8 @@ from devdocs2zim.client import (
     DevdocsIndexEntry,
     DevdocsIndexType,
     DevdocsMetadata,
+    NavbarPageEntry,
+    NavbarSectionEntry,
 )
 from devdocs2zim.entrypoint import zim_defaults
 from devdocs2zim.generator import (
@@ -413,6 +415,64 @@ class TestGenerator(TestCase):
         got = self.generator.run()
 
         self.assertEqual(1, len(got))
+
+    def _rendered_landing_page(self, db: dict[str, str]) -> str:
+        creator = MagicMock()
+        index = DevdocsIndex(
+            entries=[
+                DevdocsIndexEntry(name="Get-Item", path="get-item", type="Cmdlets"),
+            ],
+            types=[DevdocsIndexType(name="Cmdlets", count=1, slug="cmdlets")],
+        )
+
+        self.generator.add_zim_contents(
+            creator=creator,
+            doc_metadata=DevdocsMetadata(name="MockDoc", slug="mockdoc"),
+            index=index,
+            db=db,
+            common_resources=[],
+        )
+
+        pages = {
+            call.args[0]: call.kwargs for call in creator.add_item_for.call_args_list
+        }
+        self.assertEqual("MockDoc Documentation", pages["index"]["title"])
+        return pages["index"]["content"]
+
+    def test_add_zim_contents_keeps_devdocs_landing_page(self):
+        got = self._rendered_landing_page(
+            {"index": "<p>DevDocs landing</p>", "get-item": "Get-Item page"}
+        )
+
+        self.assertIn("<p>DevDocs landing</p>", got)
+        self.assertNotIn("This documentation is missing", got)
+
+    def test_add_zim_contents_generates_missing_landing_page(self):
+        got = self._rendered_landing_page({"get-item": "Get-Item page"})
+
+        self.assertNotIn("This documentation is missing", got)
+        self.assertIn("<h1>MockDoc Documentation</h1>", got)
+        self.assertIn("<h2>Cmdlets</h2>", got)
+        self.assertIn('<a href="get-item">Get-Item</a>', got)
+
+    def test_render_landing_page(self):
+        got = self.generator.render_landing_page(
+            title="Mock <Docs>",
+            nav_sections=[
+                NavbarSectionEntry(
+                    name="Section & Co",
+                    children=[
+                        NavbarPageEntry(name="a < b", href="a#frag"),
+                    ],
+                ),
+                NavbarSectionEntry(name="Empty", children=[]),
+            ],
+        )
+
+        self.assertIn("<h1>Mock &lt;Docs&gt;</h1>", got)
+        self.assertIn("<h2>Section &amp; Co</h2>", got)
+        self.assertIn('<a href="a#frag">a &lt; b</a>', got)
+        self.assertNotIn("Empty", got)
 
     def test_page_titles_no_fragment(self):
         pages = [

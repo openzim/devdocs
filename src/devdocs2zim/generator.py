@@ -38,8 +38,10 @@ from devdocs2zim.client import (
     DevdocsIndex,
     DevdocsIndexEntry,
     DevdocsMetadata,
+    NavbarSectionEntry,
 )
 from devdocs2zim.constants import (
+    DEVDOCS_LANDING_PAGE,
     LANGUAGE_ISO_639_3,
     LICENSE_FILE,
     NAME,
@@ -361,6 +363,7 @@ class Generator:
 
         self.page_template = self.env.get_template("page.html")  # type: ignore
         self.licenses_template = self.env.get_template(LICENSE_FILE)  # type: ignore
+        self.landing_template = self.env.get_template("landing.html")  # type: ignore
 
         self.copyright_path = self.asset_path("COPYRIGHT")
         self.license_path = self.asset_path("LICENSE")
@@ -565,6 +568,20 @@ class Generator:
 
         return page_to_title
 
+    def render_landing_page(
+        self, title: str, nav_sections: list[NavbarSectionEntry]
+    ) -> str:
+        """Renders a landing page listing every section and its pages.
+
+        Parameters:
+          title: Heading of the page.
+          nav_sections: Sections to list, as displayed in the navigation.
+        """
+        return self.landing_template.render(  # type: ignore
+            title=title,
+            nav_sections=nav_sections,
+        )
+
     def add_zim_contents(
         self,
         creator: Creator,
@@ -588,9 +605,10 @@ class Generator:
             creator.add_item(resource)  # type: ignore
 
         page_to_title = self.page_titles(index.entries)
-        # Explicitly inject the index which exists for every documentation set
-        # but isn't in the dynamic list of pages.
-        page_to_title["index"] = f"{doc_metadata.name} Documentation"
+        # Explicitly inject the landing page which isn't in the dynamic list of
+        # pages. DevDocs provides one for most documents.
+        landing_title = f"{doc_metadata.name} Documentation"
+        page_to_title[DEVDOCS_LANDING_PAGE] = landing_title
 
         nav_json = index.build_navbar_json(
             name=doc_metadata.name, version=doc_metadata.version
@@ -607,17 +625,30 @@ class Generator:
 
         nav_sections = index.build_navigation()
 
+        # Some documents (e.g. PowerShell) have no landing page in DevDocs, so
+        # build one from the navigation rather than showing a missing page.
+        generated_landing: str | None = None
+        if DEVDOCS_LANDING_PAGE not in db:
+            logger.info("  DevDocs has no landing page, generating one.")
+            generated_landing = self.render_landing_page(
+                title=landing_title, nav_sections=nav_sections
+            )
+
         logger.info(f"  Rendering {len(page_to_title)} pages...")
         counter = 0
         for path, title in page_to_title.items():
             num_slashes = path.count("/")
             rel_prefix = "../" * num_slashes
 
-            content = db.get(path, MISSING_PAGE)
-            if path not in db:
+            if path in db:
+                content = db[path]
+            elif path == DEVDOCS_LANDING_PAGE and generated_landing is not None:
+                content = generated_landing
+            else:
                 logger.warning(
                     f"  DevDocs is missing content for {title!r} at {path!r}."
                 )
+                content = MISSING_PAGE
 
             plain_content = " ".join(
                 BeautifulSoup(content, features="lxml").find_all(string=True)

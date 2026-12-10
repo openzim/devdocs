@@ -1,0 +1,14 @@
+{#
+    Landing page generated for documents that DevDocs ships without one.
+
+    Lists every section with links to its pages, mirroring the navigation.
+-#}
+<h1>{{title}}</h1>
+{%- for section in nav_sections if section.children %}
+<h2>{{section.name}}</h2>
+<ul>
+{%- for page in section.children %}
+    <li><a href="{{page.href}}">{{page.name}}</a></li>
+{%- endfor %}
+</ul>
+{%- endfor %}
