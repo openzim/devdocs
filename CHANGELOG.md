@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Bundle ZIM UI inside pip package (#58)
 - Fix prettier and eslint check in zimui QA CI (#59)
 - Generate a landing page for documents that DevDocs ships without one, e.g. PowerShell (#51, #73)
 

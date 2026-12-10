@@ -211,4 +211,7 @@ pyrightconfig.json
 # ignore all vscode, this is not standard configuration in this place
 .vscode
 
+# Zimui build dist
+src/devdocs2zim/zimui/
+
 output

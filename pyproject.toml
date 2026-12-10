@@ -54,6 +54,9 @@ path = "src/devdocs2zim/__about__.py"
 exclude = [
   "/.github",
 ]
+artifacts = [
+  "src/devdocs2zim/zimui/**",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/devdocs2zim"]
@@ -97,11 +100,13 @@ all = "inv checkall --args '{args}'"
 [tool.black]
 line-length = 88
 target-version = ['py312']
+extend-exclude = "src/devdocs2zim/zimui"
 
 [tool.ruff]
 target-version = "py312"
 line-length = 88
 src = ["src"]
+extend-exclude = ["src/devdocs2zim/zimui"]
 
 [tool.ruff.lint]
 select = [
@@ -221,7 +226,7 @@ exclude_lines = [
 
 [tool.pyright]
 include = ["src", "tests", "tasks.py"]
-exclude = [".env/**", ".venv/**"]
+exclude = [".env/**", ".venv/**", "src/devdocs2zim/zimui"]
 extraPaths = ["src"]
 pythonVersion = "3.12"
 typeCheckingMode="strict"
