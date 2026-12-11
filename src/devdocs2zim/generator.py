@@ -52,10 +52,15 @@ from devdocs2zim.constants import (
 
 # Content to display for pages missing from DevDocs.
 MISSING_PAGE = (
-    "<h2>This documentation is missing.</h2>"
-    "<p>This is an error with the openZIM DevDocs scraper, not your ZIM reader e.g. "
-    'Kiwix. Please <a href="https://github.com/openzim/devdocs/issues">'
-    "file an issue with the scraper</a>.</p>"
+    "<h2>This documentation page is missing.</h2>"
+    "<p>The openZIM DevDocs scraper could not find this specific page in the "
+    "upstream DevDocs data, so its content is absent from this ZIM file (other "
+    "pages in this documentation should still be available).</p>"
+    "<p>This may be an issue with the scraper or with the upstream DevDocs data "
+    "itself, not with your ZIM reader (e.g., Kiwix). Please "
+    '<a href="https://github.com/openzim/devdocs/issues">'
+    "report the missing page in the openZIM devdocs repository</a> so we can "
+    "investigate.</p>"
 )
 
 

@@ -6,7 +6,7 @@ import pytest
 from zimscraperlib.zim import Archive
 
 # Text the scraper writes in place of a page which is missing from DevDocs
-MISSING_PAGE_TEXT = "This documentation is missing."
+MISSING_PAGE_TEXT = "This documentation page is missing."
 
 
 def test_is_file(zim_file_path: Path):
