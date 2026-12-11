@@ -445,15 +445,43 @@ class TestGenerator(TestCase):
         )
 
         self.assertIn("<p>DevDocs landing</p>", got)
-        self.assertNotIn("This documentation is missing", got)
+        self.assertNotIn("This documentation page is missing.", got)
 
     def test_add_zim_contents_generates_missing_landing_page(self):
         got = self._rendered_landing_page({"get-item": "Get-Item page"})
 
-        self.assertNotIn("This documentation is missing", got)
+        self.assertNotIn("This documentation page is missing.", got)
         self.assertIn("<h1>MockDoc Documentation</h1>", got)
         self.assertIn("<h2>Cmdlets</h2>", got)
         self.assertIn('<a href="get-item">Get-Item</a>', got)
+
+    def test_add_zim_contents_uses_missing_page_placeholder_when_page_absent(self):
+        creator = MagicMock()
+        index = DevdocsIndex(
+            entries=[
+                DevdocsIndexEntry(name="Get-Item", path="get-item", type="Cmdlets"),
+                DevdocsIndexEntry(name="Set-Item", path="set-item", type="Cmdlets"),
+            ],
+            types=[DevdocsIndexType(name="Cmdlets", count=2, slug="cmdlets")],
+        )
+
+        self.generator.add_zim_contents(
+            creator=creator,
+            doc_metadata=DevdocsMetadata(name="MockDoc", slug="mockdoc"),
+            index=index,
+            db={"index": "<p>Landing</p>", "set-item": "<p>Set-Item body</p>"},
+            common_resources=[],
+        )
+
+        pages = {
+            call.args[0]: call.kwargs["content"]
+            for call in creator.add_item_for.call_args_list
+        }
+        missing = pages["get-item"]
+        self.assertIn("This documentation page is missing.", missing)
+        self.assertIn("scraper or with the upstream DevDocs data", missing)
+        self.assertIn("https://github.com/openzim/devdocs/issues", missing)
+        self.assertIn("<p>Set-Item body</p>", pages["set-item"])
 
     def test_render_landing_page(self):
         got = self.generator.render_landing_page(
